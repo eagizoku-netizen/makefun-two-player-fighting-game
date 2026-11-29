@@ -1,3 +1,9 @@
+// Ember Clash — the hand-in script for this two-player fighting game entry.
+// It takes the finished game/ and screenshots/ sitting next to this file,
+// drops them into /output (or MAKEFUN_OUTPUT_DIR when set), and writes the
+// dossier.json the judge reads. Running it twice writes the same bytes both
+// times, because it only copies files and builds the dossier from what it
+// finds — nothing here invents, rewrites, or timestamps anything.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +27,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Ember Clash guard: stop early with a plain message when the entry page is
+// absent, instead of copying a broken game/ and learning about it only from
+// a dossier refusal afterwards.
+function requireEntryPage(dir: string): void {
+  const entry = join(dir, 'game', 'index.html');
+  if (!existsSync(entry)) {
+    throw new Error(`Ember Clash entry page is missing: ${entry}`);
+  }
+}
+requireEntryPage(here);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
